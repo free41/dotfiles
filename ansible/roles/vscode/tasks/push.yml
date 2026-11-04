@@ -1,0 +1,31 @@
+---
+# repo -> Windows
+- name: Stat repo config files
+  ansible.builtin.stat:
+    path: "{{ vscode_dir }}/{{ item }}"
+  loop:
+    - settings.json
+    - keybindings.json
+  register: vscode_repo_stat
+
+- name: Push existing config files (repo -> Windows)
+  ansible.builtin.copy:
+    src: "{{ vscode_dir }}/{{ item.item }}"
+    dest: "{{ vscode_win_user }}/{{ item.item }}"
+    remote_src: true
+    mode: "0644"
+  loop: "{{ vscode_repo_stat.results }}"
+  when: item.stat.exists
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Install VSCode extensions from extensions.txt
+  ansible.builtin.command:
+    argv: "{{ vscode_code_argv + ['--install-extension', item] }}"
+  loop: >-
+    {{ (lookup('file', vscode_dir ~ '/extensions.txt', errors='ignore') | default('', true)).splitlines()
+       | map('trim') | reject('equalto', '') | list }}
+  loop_control:
+    label: "{{ item }}"
+  register: vscode_install
+  changed_when: "'already installed' not in (vscode_install.stdout | default(''))"

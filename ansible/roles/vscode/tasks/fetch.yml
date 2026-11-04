@@ -1,0 +1,38 @@
+---
+# Windows -> repo
+- name: Ensure repo vscode dir exists
+  ansible.builtin.file:
+    path: "{{ vscode_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Stat Windows config files
+  ansible.builtin.stat:
+    path: "{{ vscode_win_user }}/{{ item }}"
+  loop:
+    - settings.json
+    - keybindings.json
+  register: vscode_win_stat
+
+- name: Fetch existing config files (Windows -> repo)
+  ansible.builtin.copy:
+    src: "{{ vscode_win_user }}/{{ item.item }}"
+    dest: "{{ vscode_dir }}/{{ item.item }}"
+    remote_src: true
+    mode: "0644"
+  loop: "{{ vscode_win_stat.results }}"
+  when: item.stat.exists
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: List installed VSCode extensions
+  ansible.builtin.command:
+    argv: "{{ vscode_code_argv + ['--list-extensions'] }}"
+  register: vscode_ext
+  changed_when: false
+
+- name: Write extensions.txt
+  ansible.builtin.copy:
+    content: "{{ vscode_ext.stdout_lines | map('trim') | reject('equalto', '') | join('\n') }}\n"
+    dest: "{{ vscode_dir }}/extensions.txt"
+    mode: "0644"

@@ -1,0 +1,9 @@
+---
+obsidian_dir: "{{ dotfiles_dir }}/obsidian"
+obsidian_vault_path: "{{ '~/Vault' | expanduser }}"
+
+# Subtrees synced between vault and repo (and whether to recurse).
+obsidian_trees:
+  - { name: ".obsidian", recurse: true }
+  - { name: "templates", recurse: false }
+  - { name: "scripts", recurse: false }

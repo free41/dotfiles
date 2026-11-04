@@ -80,11 +80,25 @@ Mapping from the Makefile:
 | `make install-gitleaks` | `--tags gitleaks` |
 | `PACKAGES_*`, `GIT_USER_*` in `config.mk` | `ansible/group_vars/all.yml` |
 | machine-specific `config.mk` | `ansible/host_vars/localhost.yml` (git-ignored) |
+| `make vscode-fetch` / `vscode-push` | `ansible-playbook vscode.yml -e vscode_direction=fetch` / `push` |
+| `make obsidian-fetch` / `obsidian-push` | `ansible-playbook obsidian.yml -e obsidian_direction=fetch` / `push` |
 
 Per-machine overrides go in `ansible/host_vars/localhost.yml` (copy the
-`.example`); it's git-ignored like `config.mk`. Scope is **Linux and WSL** —
-VSCode (`vscode-*`) and Obsidian (`obsidian-*`) sync stay on the Makefile for
-now, since their two-way copy flow doesn't map cleanly onto Ansible.
+`.example`); it's git-ignored like `config.mk`. Scope is **Linux and WSL**.
+
+VSCode and Obsidian sync are separate on-demand playbooks (like their Make
+targets, they aren't part of the base setup) — each takes an explicit direction
+so a run can only go one way:
+
+```bash
+ansible-playbook vscode.yml   -e vscode_direction=fetch    # Windows -> repo
+ansible-playbook vscode.yml   -e vscode_direction=push     # repo -> Windows
+ansible-playbook obsidian.yml -e obsidian_direction=fetch  # vault -> repo (tracked files only)
+ansible-playbook obsidian.yml -e obsidian_direction=push   # repo -> vault
+```
+
+Set `vscode_win_user` and/or `obsidian_vault_path` in
+`ansible/host_vars/localhost.yml` first (see the `.example`).
 
 ## Global pre-commit hook
 

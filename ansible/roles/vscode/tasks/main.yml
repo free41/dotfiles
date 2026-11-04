@@ -1,0 +1,19 @@
+---
+- name: Validate sync direction
+  ansible.builtin.assert:
+    that: vscode_direction | default('') in ['fetch', 'push']
+    fail_msg: >-
+      Run with -e vscode_direction=fetch (Windows -> repo)
+      or -e vscode_direction=push (repo -> Windows).
+
+- name: Require vscode_win_user
+  ansible.builtin.assert:
+    that:
+      - vscode_win_user is defined
+      - (vscode_win_user | string | length) > 0
+    fail_msg: >-
+      Set vscode_win_user in ansible/host_vars/localhost.yml, e.g.
+      /mnt/c/Users/<you>/AppData/Roaming/Code/User
+
+- name: "Run vscode {{ vscode_direction }}"
+  ansible.builtin.include_tasks: "{{ vscode_direction }}.yml"

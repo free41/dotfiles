@@ -1,0 +1,21 @@
+---
+# repo -> vault, for one subtree. Every tracked repo file is written to the
+# vault (parent dirs created as needed).
+- name: "obsidian-push [{{ tree.name }}] find repo files"
+  ansible.builtin.find:
+    paths: "{{ obsidian_dir }}/{{ tree.name }}"
+    recurse: "{{ tree.recurse }}"
+    file_type: file
+  register: obsidian_repo_files
+
+- name: "obsidian-push [{{ tree.name }}] copy repo files to vault"
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ obsidian_vault_path }}/{{ tree.name }}/{{ item.path | regex_replace(repo_prefix, '') }}"
+    remote_src: true
+    mode: preserve
+  loop: "{{ obsidian_repo_files.files }}"
+  loop_control:
+    label: "{{ tree.name }}/{{ item.path | regex_replace(repo_prefix, '') }}"
+  vars:
+    repo_prefix: "^{{ (obsidian_dir ~ '/' ~ tree.name ~ '/') | regex_escape }}"

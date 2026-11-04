@@ -1,0 +1,26 @@
+---
+- name: Validate sync direction
+  ansible.builtin.assert:
+    that: obsidian_direction | default('') in ['fetch', 'push']
+    fail_msg: >-
+      Run with -e obsidian_direction=fetch (vault -> repo, tracked files only)
+      or -e obsidian_direction=push (repo -> vault).
+
+- name: Stat the Obsidian vault
+  ansible.builtin.stat:
+    path: "{{ obsidian_vault_path }}"
+  register: obsidian_vault_stat
+
+- name: Require the vault to exist
+  ansible.builtin.fail:
+    msg: >-
+      Obsidian vault not found at {{ obsidian_vault_path }} —
+      set obsidian_vault_path in ansible/host_vars/localhost.yml
+  when: not obsidian_vault_stat.stat.exists
+
+- name: "Run obsidian {{ obsidian_direction }} for each subtree"
+  ansible.builtin.include_tasks: "{{ obsidian_direction }}_tree.yml"
+  loop: "{{ obsidian_trees }}"
+  loop_control:
+    loop_var: tree
+    label: "{{ tree.name }}"

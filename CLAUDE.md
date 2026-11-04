@@ -21,7 +21,10 @@ This is a personal dotfiles repository managed with GNU Stow and Make, designed 
 - Entry point: `./bootstrap.sh` (installs Ansible, runs `ansible/site.yml` on localhost)
 - Config lives in `ansible/group_vars/all.yml`; per-machine overrides (the `config.mk`
   equivalent) go in git-ignored `ansible/host_vars/localhost.yml`
-- Scope is Linux + WSL; VSCode/Obsidian sync stay Makefile-only for now
+- Scope is Linux + WSL
+- VSCode/Obsidian sync are ported as standalone playbooks (`ansible/vscode.yml`,
+  `ansible/obsidian.yml`), each requiring an explicit `-e <tool>_direction=fetch|push`;
+  they are on-demand (not part of `site.yml`), mirroring their Make targets
 - When editing stow packages, keep `stow_packages` in `group_vars/all.yml` in sync
   with the `PACKAGES`/stow targets in the Makefile
 - `git/.gitconfig` has two sources during the transition: the Makefile's

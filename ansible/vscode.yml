@@ -1,0 +1,11 @@
+---
+# On-demand VSCode config sync (WSL <-> Windows), mirroring the Makefile's
+# vscode-fetch / vscode-push targets. Pick a direction explicitly:
+#   ansible-playbook vscode.yml -e vscode_direction=fetch   # Windows -> repo
+#   ansible-playbook vscode.yml -e vscode_direction=push    # repo -> Windows
+# Requires vscode_win_user (set it in host_vars/localhost.yml).
+- name: Sync VSCode config
+  hosts: local
+  gather_facts: false
+  roles:
+    - role: vscode

@@ -1,0 +1,10 @@
+---
+vscode_dir: "{{ dotfiles_dir }}/vscode"
+
+# How to invoke the `code` CLI. The WSL default reaches Windows VSCode through
+# cmd.exe (as the Makefile does). On native Linux, override in host_vars:
+#   vscode_code_argv: ["code"]
+vscode_code_argv: ["cmd.exe", "/c", "code"]
+
+# vscode_win_user has no default: it is machine-specific and set in host_vars,
+# e.g. /mnt/c/Users/<you>/AppData/Roaming/Code/User

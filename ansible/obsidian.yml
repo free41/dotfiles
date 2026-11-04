@@ -1,0 +1,11 @@
+---
+# On-demand Obsidian sync, mirroring the Makefile's obsidian-fetch / -push.
+#   ansible-playbook obsidian.yml -e obsidian_direction=fetch  # vault -> repo
+#   ansible-playbook obsidian.yml -e obsidian_direction=push   # repo -> vault
+# fetch only refreshes files already tracked in the repo; push writes every
+# tracked file into the vault. Set obsidian_vault_path in host_vars/localhost.yml.
+- name: Sync Obsidian vault
+  hosts: local
+  gather_facts: false
+  roles:
+    - role: obsidian

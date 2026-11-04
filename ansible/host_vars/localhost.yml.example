@@ -8,3 +8,13 @@
 # Different identity on this machine.
 # git_user_name: free41
 # git_user_email: free41@users.noreply.github.com
+
+# --- VSCode sync (vscode.yml) -------------------------------------------------
+# Windows VSCode User directory (WSL). Required for vscode-fetch / -push.
+# vscode_win_user: /mnt/c/Users/yourusername/AppData/Roaming/Code/User
+# On native Linux (not WSL), also point the CLI at the local binary:
+# vscode_code_argv: ["code"]
+
+# --- Obsidian sync (obsidian.yml) ---------------------------------------------
+# Vault location. Defaults to ~/Vault.
+# obsidian_vault_path: "{{ '~/Documents/obsidian/MyVault' | expanduser }}"
