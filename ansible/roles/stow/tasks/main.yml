@@ -1,0 +1,21 @@
+---
+# GNU Stow still owns the symlinks. We keep it because it mirrors a package's
+# whole tree into the target with one command and cleanly un-stows.
+- name: Ensure stow target directories exist
+  ansible.builtin.file:
+    path: "{{ item.target | expanduser }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ stow_packages }}"
+  loop_control:
+    label: "{{ item.target }}"
+
+- name: Stow packages
+  ansible.builtin.command:
+    cmd: "stow -v -d {{ dotfiles_dir }} -t {{ item.target | expanduser }} {{ item.name }}"
+  register: stow_result
+  # stow -v reports LINK:/UNLINK: on stderr only when it actually changes links.
+  changed_when: "'LINK:' in stow_result.stderr or 'UNLINK:' in stow_result.stderr"
+  loop: "{{ stow_packages }}"
+  loop_control:
+    label: "{{ item.name }} -> {{ item.target }}"

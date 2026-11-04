@@ -14,6 +14,21 @@ This is a personal dotfiles repository managed with GNU Stow and Make, designed 
 - Exception: `matplotlib/` stows to `~/.config/` instead of `~`
 - The Makefile wraps stow commands for convenience and consistency
 
+### Ansible (transitional, hybrid)
+- `ansible/` holds a hybrid setup being trialled alongside the Makefile (both work)
+- Ansible orchestrates packages, the gitleaks binary, `.gitconfig` templating, and
+  plugin bootstrap; **stow still owns symlinks** (the `stow` role calls it)
+- Entry point: `./bootstrap.sh` (installs Ansible, runs `ansible/site.yml` on localhost)
+- Config lives in `ansible/group_vars/all.yml`; per-machine overrides (the `config.mk`
+  equivalent) go in git-ignored `ansible/host_vars/localhost.yml`
+- Scope is Linux + WSL; VSCode/Obsidian sync stay Makefile-only for now
+- When editing stow packages, keep `stow_packages` in `group_vars/all.yml` in sync
+  with the `PACKAGES`/stow targets in the Makefile
+- `git/.gitconfig` has two sources during the transition: the Makefile's
+  `git/.gitconfig.template` (`@VAR@` + sed) and Ansible's
+  `roles/git_config/templates/gitconfig.j2` (Jinja2) — keep them in sync until the
+  Makefile is retired
+
 ### Cross-Platform Strategy
 - **WSL/Windows Integration**: VSCode config is managed via `vscode-fetch` and `vscode-push` targets that copy files between WSL and Windows paths
 - **Machine-Specific Config**: `config.mk` (git-ignored) overrides default variables like `VSCODE_WIN_USER` for per-machine customization

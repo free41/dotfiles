@@ -1,0 +1,9 @@
+---
+# Renders git/.gitconfig from a Jinja2 template (replaces the Makefile's sed
+# substitution of @GIT_USER_NAME@ / @GIT_USER_EMAIL@). The stow role then links
+# the generated file into ~/.gitconfig.
+- name: Render git/.gitconfig
+  ansible.builtin.template:
+    src: gitconfig.j2
+    dest: "{{ dotfiles_dir }}/git/.gitconfig"
+    mode: "0644"

@@ -1,6 +1,9 @@
 # Machine-specific configuration
 config.mk
 
+# Ansible machine-specific host vars (like config.mk)
+ansible/host_vars/*.yml
+
 # Generated files
 git/.gitconfig
 

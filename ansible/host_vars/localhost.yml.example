@@ -1,0 +1,10 @@
+---
+# Per-machine overrides. Copy to localhost.yml (git-ignored, like config.mk) and
+# uncomment what you need. Anything here wins over group_vars/all.yml.
+
+# Server box: install vim instead of neovim + xclip.
+# install_desktop: false
+
+# Different identity on this machine.
+# git_user_name: free41
+# git_user_email: free41@users.noreply.github.com

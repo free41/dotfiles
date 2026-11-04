@@ -1,0 +1,58 @@
+---
+# Installs the gitleaks binary per-user (no sudo), verified against the release
+# checksums file — the Ansible equivalent of the Makefile's install-gitleaks.
+- name: Check installed gitleaks version
+  ansible.builtin.command: gitleaks version
+  register: gitleaks_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install gitleaks {{ gitleaks_version }}
+  when: (gitleaks_installed.stdout | default('') | trim) != gitleaks_version
+  block:
+    - name: Resolve gitleaks arch token
+      ansible.builtin.set_fact:
+        gitleaks_arch: "{{ gitleaks_arch_map[ansible_architecture] | default('') }}"
+
+    - name: Fail on unsupported architecture
+      ansible.builtin.fail:
+        msg: "Unsupported architecture: {{ ansible_architecture }}"
+      when: gitleaks_arch | length == 0
+
+    - name: Compute tarball name
+      ansible.builtin.set_fact:
+        gitleaks_tar: "gitleaks_{{ gitleaks_version }}_{{ ansible_system | lower }}_{{ gitleaks_arch }}.tar.gz"
+
+    - name: Ensure ~/.local/bin exists
+      ansible.builtin.file:
+        path: "{{ '~/.local/bin' | expanduser }}"
+        state: directory
+        mode: "0755"
+
+    - name: Create temp download dir
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: gitleaks
+      register: gitleaks_tmp
+
+    - name: Download gitleaks tarball (checksum matched by filename)
+      ansible.builtin.get_url:
+        url: "{{ gitleaks_base_url }}/{{ gitleaks_tar }}"
+        dest: "{{ gitleaks_tmp.path }}/{{ gitleaks_tar }}"
+        checksum: "sha256:{{ gitleaks_base_url }}/gitleaks_{{ gitleaks_version }}_checksums.txt"
+        mode: "0644"
+
+    - name: Extract gitleaks binary into ~/.local/bin
+      ansible.builtin.unarchive:
+        src: "{{ gitleaks_tmp.path }}/{{ gitleaks_tar }}"
+        dest: "{{ '~/.local/bin' | expanduser }}"
+        remote_src: true
+        include:
+          - gitleaks
+        mode: "0755"
+  always:
+    - name: Remove temp download dir
+      ansible.builtin.file:
+        path: "{{ gitleaks_tmp.path }}"
+        state: absent
+      when: gitleaks_tmp.path is defined

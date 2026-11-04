@@ -1,0 +1,21 @@
+---
+# Plugin-manager bootstrap, mirroring stow-vim / stow-nvim in the Makefile.
+- name: Remove vim plugin dirs (vim-plug reinstalls them on first launch)
+  ansible.builtin.file:
+    path: "{{ item | expanduser }}"
+    state: absent
+  loop:
+    - "~/.vim/plugged"
+    - "~/.vim/autoload"
+
+- name: Check for neovim
+  ansible.builtin.command: which nvim
+  register: nvim_check
+  changed_when: false
+  failed_when: false
+
+- name: Sync lazy.nvim plugins
+  ansible.builtin.command: nvim --headless "+Lazy! sync" +qa
+  when: nvim_check.rc == 0
+  changed_when: false
+  failed_when: false

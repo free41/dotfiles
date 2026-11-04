@@ -1,7 +1,8 @@
 # Dotfiles
 
 Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/)
-and Make.
+and Make (with an [Ansible](#ansible-transitional-hybrid) setup being trialled
+alongside).
 
 Works across Windows, WSL, and Linux environments.
 
@@ -54,6 +55,36 @@ Then `make all` will:
 3. Install vim plugins via vim-plug
 4. Install tmux plugins via TPM
 5. Auto-install coc.nvim extensions (coc-yaml, coc-json) on first vim launch
+
+## Ansible (transitional, hybrid)
+
+An Ansible-based setup lives in [`ansible/`](ansible/) as an alternative to the
+Makefile. It's a **hybrid**: Ansible handles packages, the gitleaks binary,
+`.gitconfig` templating, and plugin bootstrap, while **GNU Stow still owns the
+symlinks** (invoked by the `stow` role). The Makefile remains fully functional;
+the two can coexist during the transition.
+
+```bash
+./bootstrap.sh -K                      # install Ansible if needed, then full setup
+                                       # (-K prompts for the sudo password)
+./bootstrap.sh --tags stow             # just re-link dotfiles (no sudo)
+./bootstrap.sh -K -e install_desktop=false   # server profile (vim, no neovim)
+```
+
+Mapping from the Makefile:
+
+| Makefile | Ansible |
+|---|---|
+| `make install` | `--tags install` (packages + gitleaks) |
+| `make all` / `make stow` | default run, or `--tags stow` |
+| `make install-gitleaks` | `--tags gitleaks` |
+| `PACKAGES_*`, `GIT_USER_*` in `config.mk` | `ansible/group_vars/all.yml` |
+| machine-specific `config.mk` | `ansible/host_vars/localhost.yml` (git-ignored) |
+
+Per-machine overrides go in `ansible/host_vars/localhost.yml` (copy the
+`.example`); it's git-ignored like `config.mk`. Scope is **Linux and WSL** —
+VSCode (`vscode-*`) and Obsidian (`obsidian-*`) sync stay on the Makefile for
+now, since their two-way copy flow doesn't map cleanly onto Ansible.
 
 ## Global pre-commit hook
 

@@ -1,0 +1,29 @@
+---
+# Hybrid dotfiles setup: Ansible orchestrates packages, binaries, templating and
+# plugin bootstrap; GNU Stow (invoked by the `stow` role) still owns the symlinks.
+#
+# Usage:
+#   ansible-playbook site.yml -K                 # full setup (-K prompts for sudo)
+#   ansible-playbook site.yml -K --tags packages # just apt packages
+#   ansible-playbook site.yml --tags stow        # just re-link dotfiles (no sudo)
+#   ansible-playbook site.yml -e install_desktop=false -K   # server (vim, no nvim)
+- name: Set up dotfiles
+  hosts: local
+  gather_facts: true
+
+  roles:
+    - role: packages
+      become: true
+      tags: [packages, install]
+
+    - role: gitleaks
+      tags: [gitleaks, binaries, install]
+
+    - role: git_config
+      tags: [git, stow]
+
+    - role: stow
+      tags: [stow]
+
+    - role: plugins
+      tags: [plugins, stow]

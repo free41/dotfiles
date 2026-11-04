@@ -1,0 +1,45 @@
+---
+# Repo root = parent of the ansible/ dir that holds this playbook.
+dotfiles_dir: "{{ playbook_dir | dirname }}"
+
+# Git identity rendered into git/.gitconfig (was GIT_USER_NAME / GIT_USER_EMAIL
+# in config.mk). Uses the GitHub no-reply email per the repo's privacy policy.
+git_user_name: free41
+git_user_email: free41@users.noreply.github.com
+
+# Install desktop packages (neovim, xclip). Set false on servers to use vim.
+# Override per-machine in host_vars/localhost.yml or with -e install_desktop=false.
+install_desktop: true
+
+# gitleaks release pinned for the global pre-commit hook.
+gitleaks_version: "8.30.1"
+
+# apt packages (mirrors PACKAGES_BASE / PACKAGES_DESKTOP from the Makefile).
+packages_base:
+  - stow
+  - git
+  - tmux
+  - curl
+  - build-essential
+  - ripgrep
+  - tree
+  - fzf
+  - make
+  - iperf3
+  - net-tools
+  - traceroute
+packages_desktop:
+  - neovim
+  - xclip
+packages_server_extra:
+  - vim
+
+# Stow packages and the directory each is linked into.
+stow_packages:
+  - { name: bash, target: "~" }
+  - { name: git, target: "~" }
+  - { name: vim, target: "~" }
+  - { name: nvim, target: "~/.config" }
+  - { name: tmux, target: "~" }
+  - { name: streamlit, target: "~" }
+  - { name: claude, target: "~" }
