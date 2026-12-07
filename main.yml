@@ -12,6 +12,11 @@
         - "{{ playbook_dir }}/config.yml"
       tags: ['always']
 
+  roles:
+    - role: tmux
+      when: configure_tmux
+      tags: ['tmux']
+
   tasks:
     - ansible.builtin.import_tasks: tasks/packages.yml
       tags: ['packages']

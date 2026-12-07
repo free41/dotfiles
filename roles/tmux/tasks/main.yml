@@ -1,0 +1,14 @@
+---
+- name: Ensure tmux is installed.
+  ansible.builtin.apt:
+    name: tmux
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+- name: Ensure tmux config is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/tmux.conf"
+    dest: ~/.tmux.conf
+    state: link

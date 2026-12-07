@@ -2,7 +2,6 @@
 apt_installed_packages:
   - stow
   - git
-  - tmux
   - curl
   - build-essential
   - ripgrep
@@ -12,3 +11,5 @@ apt_installed_packages:
   - iperf3
   - net-tools
   - traceroute
+
+configure_tmux: true
