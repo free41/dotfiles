@@ -13,6 +13,9 @@
       tags: ['always']
 
   tasks:
+    - ansible.builtin.import_tasks: tasks/packages.yml
+      tags: ['packages']
+
     - name: Say hello.
       ansible.builtin.debug:
         msg: >-
