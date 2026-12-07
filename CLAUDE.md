@@ -116,3 +116,45 @@ The `.gitconfig` includes shortcuts:
 - Machine-specific paths go in `config.mk`, never commit them to `config.mk.example`
 - When adding new tmux plugins, add them to `.tmux.conf` under the `# List of plugins` section
 - When adding new vim plugins, add them to `.vimrc` in the `call plug#begin()` section
+
+## Ansible
+
+Ansible is replacing stow and the Makefile (on the `ansible` branch until it
+matches them). It is a learning project: follow Jeff Geerling's *Ansible for
+DevOps* and his
+[mac-dev-playbook](https://github.com/geerlingguy/mac-dev-playbook).
+
+How to work:
+
+- One step at a time: write the files, explain each line, run it, then stop for
+  review before committing. Keep commits very small.
+- Dry-run first: `ansible-playbook main.yml --check --diff`. Tasks with
+  `become` need `-K` (sudo password), which the user runs in their own
+  terminal.
+
+Layout (repo root, like mac-dev-playbook):
+
+- `ansible.cfg`, `inventory` (INI), `main.yml`, `requirements.yml`.
+- `default.config.yml` holds defaults (package lists, `configure_*` flags); a
+  gitignored `config.yml` overrides them per machine.
+- **Task file** (`tasks/<thing>.yml`, via `import_tasks`): small setup every
+  machine gets, such as apt packages.
+- **Role** (`roles/<name>/`): a whole service or tool with its own install and
+  config, such as claude. Its config files live in the role's `files/` or
+  `templates/`. Gate optional ones with `when: configure_<name>`.
+- Galaxy roles and collections are pinned in `requirements.yml`.
+
+Style:
+
+- `.yml` extension; `---` at the top of every file; a `name:` on every play
+  and task, ending in a period.
+- FQCN modules (`ansible.builtin.apt`), `true`/`false` booleans.
+- Facts as `ansible_facts['hostname']`, not top-level `ansible_hostname`
+  (deprecated, removed in ansible-core 2.24; the book predates this).
+- Role variables are prefixed with the role name (`claude_...`).
+- `become: true` on the tasks that need it, not the whole play.
+- Tag every task file and role (`tags: ['packages']`).
+- Keep the cows (no `nocows`).
+- The managed-node Python is `/usr/bin/python3` (set in `inventory`): modules
+  like `apt` need system bindings, and `become` must not run a user-writable
+  interpreter. Ansible itself is installed with `uv tool install ansible-core`.
