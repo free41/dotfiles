@@ -143,6 +143,23 @@ Layout (repo root, like mac-dev-playbook):
   config, such as claude. Its config files live in the role's `files/` or
   `templates/`. Gate optional ones with `when: configure_<name>`.
 - Galaxy roles and collections are pinned in `requirements.yml`.
+- Roles are self-contained (so one can be split out later): a role installs its
+  own packages and owns its config files; it reads only its own variables.
+
+Managing files in `~` (decided 2026-12-06):
+
+- **Symlink** (`ansible.builtin.file: state=link`) files we own entirely:
+  tmux, nvim, vim, Claude hooks. Edits in `~` land in the repo.
+- **`blockinfile`** for CLAUDE.md: each repo owns a block marked
+  `<!-- {mark} dotfiles -->` (homelab uses `<!-- {mark} homelab -->`).
+  Anything outside the blocks is machine-local and never goes in git (the work
+  computer keeps proprietary notes there). The block text comes from the role's
+  `files/`.
+- **Merge managed keys** into Claude's `settings.json` (read, `combine`, write
+  back): Claude Code writes the file too, and machines differ.
+- **`lineinfile`** for files the OS or a package owns (sshd, sysctl, fstab).
+- Not `geerlingguy.dotfiles`: it clones the repo itself and links files from
+  the repo root, which fights self-contained roles.
 
 Style:
 
