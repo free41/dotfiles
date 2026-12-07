@@ -1,5 +1,6 @@
 # Machine-specific configuration
 config.mk
+config.yml
 
 # Generated files
 git/.gitconfig

@@ -1,0 +1,14 @@
+---
+apt_installed_packages:
+  - stow
+  - git
+  - tmux
+  - curl
+  - build-essential
+  - ripgrep
+  - tree
+  - fzf
+  - make
+  - iperf3
+  - net-tools
+  - traceroute
