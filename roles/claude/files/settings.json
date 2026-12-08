@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/dotfiles/claude/.claude/hooks/worktree-create.sh"
+            "command": "$HOME/.claude/hooks/worktree-create.sh"
           }
         ]
       }
@@ -73,7 +73,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/dotfiles/claude/.claude/hooks/worktree-remove.sh"
+            "command": "$HOME/.claude/hooks/worktree-remove.sh"
           }
         ]
       }
