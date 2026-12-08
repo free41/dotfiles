@@ -10,6 +10,7 @@ apt_installed_packages:
   - iperf3
   - net-tools
   - traceroute
+  - vim
 
 
 configure_bash: true
