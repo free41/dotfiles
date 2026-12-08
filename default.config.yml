@@ -15,4 +15,3 @@ apt_installed_packages:
 configure_bash: true
 configure_git: true
 configure_tmux: true
-configure_vim: true

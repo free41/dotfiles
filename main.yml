@@ -31,10 +31,6 @@
       when: configure_tmux
       tags: ['tmux']
 
-    - role: vim
-      when: configure_vim
-      tags: ['vim']
-
   tasks:
     - ansible.builtin.import_tasks: tasks/packages.yml
       tags: ['packages']
