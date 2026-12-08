@@ -38,9 +38,12 @@
 
 # settings.json: Claude Code writes this file too, so merge our keys into it
 # instead of linking it. Lists are unioned, so local additions survive.
+# follow: a stow link left pointing at a moved file counts as no file, which
+# matters in --check mode, where the link removal above only pretends.
 - name: Check ~/.claude/settings.json.
   ansible.builtin.stat:
     path: ~/.claude/settings.json
+    follow: true
   register: claude_settings_stat
 
 - name: Read the current settings.

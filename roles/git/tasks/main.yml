@@ -21,16 +21,25 @@
     path: ~/.config
     state: directory
 
-- name: Check whether ~/.config/git is an old whole-folder link.
+# Stow linked either the whole folder or, when it already existed, the items
+# inside it. Remove either kind of old link before creating real folders, or
+# the folder tasks below would follow it back into the repo.
+- name: Check for stow-era links.
   ansible.builtin.stat:
-    path: ~/.config/git
+    path: "{{ item }}"
+  loop:
+    - ~/.config/git
+    - ~/.config/git/hooks
   register: git_config_dir
 
-- name: Remove the old whole-folder link.
+- name: Remove stow-era links.
   ansible.builtin.file:
-    path: ~/.config/git
+    path: "{{ item.item }}"
     state: absent
-  when: git_config_dir.stat.islnk | default(false)
+  loop: "{{ git_config_dir.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.islnk | default(false)
 
 - name: Ensure ~/.config/git/hooks exists.
   ansible.builtin.file:

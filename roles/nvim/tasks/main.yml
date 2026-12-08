@@ -15,16 +15,25 @@
     path: ~/.config
     state: directory
 
-- name: Check whether ~/.config/nvim is an old whole-folder link.
+# Stow linked either the whole folder or, when it already existed, the items
+# inside it. Remove either kind of old link before creating real folders, or
+# the folder tasks below would follow it back into the repo.
+- name: Check for stow-era links.
   ansible.builtin.stat:
-    path: ~/.config/nvim
+    path: "{{ item }}"
+  loop:
+    - ~/.config/nvim
+    - ~/.config/nvim/lua
   register: nvim_config_dir
 
-- name: Remove the old whole-folder link.
+- name: Remove stow-era links.
   ansible.builtin.file:
-    path: ~/.config/nvim
+    path: "{{ item.item }}"
     state: absent
-  when: nvim_config_dir.stat.islnk | default(false)
+  loop: "{{ nvim_config_dir.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.islnk | default(false)
 
 - name: Ensure ~/.config/nvim/lua exists.
   ansible.builtin.file:
