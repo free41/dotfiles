@@ -43,7 +43,9 @@ echo "Syncing dependencies..."
 uv sync
 
 echo "Installing pre-commit hooks..."
-uv run pre-commit install
+# The global core.hooksPath (gitleaks) chains to .git/hooks, but pre-commit
+# refuses to install while it is set, so hide the global config here.
+GIT_CONFIG_GLOBAL=/dev/null uvx pre-commit install
 
 echo ""
 echo "Done! Project $PROJECT_NAME is ready."
