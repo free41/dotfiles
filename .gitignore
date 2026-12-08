@@ -5,7 +5,4 @@ config.yml
 # Generated files
 git/.gitconfig
 
-# Vim plugins and generated files
-vim/.vim/plugged/
-vim/.vim/autoload/
 .cptr

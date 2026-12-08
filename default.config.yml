@@ -12,6 +12,7 @@ apt_installed_packages:
   - net-tools
   - traceroute
 
-configure_tmux: true
 
 configure_bash: true
+configure_tmux: true
+configure_vim: true
