@@ -89,7 +89,7 @@ gwa() {
 
     if [ -f ".pre-commit-config.yaml" ]; then
         echo "Found .pre-commit-config.yaml, installing pre-commit hooks..."
-        uvx pre-commit install
+        GIT_CONFIG_GLOBAL=/dev/null uvx pre-commit install  # past the global hooksPath
     fi
 
     if [ -x ".worktree-setup" ]; then
