@@ -1,0 +1,36 @@
+---
+- name: Ensure neovim and a clipboard helper are installed.
+  ansible.builtin.apt:
+    name:
+      - neovim
+      - xclip
+    state: present
+  become: true
+
+- name: Ensure ~/.config exists.
+  ansible.builtin.file:
+    path: ~/.config
+    state: directory
+
+- name: Ensure nvim config is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/nvim"
+    dest: ~/.config/nvim
+    state: link
+
+- name: Ensure ~/.bashrc.d exists.
+  ansible.builtin.file:
+    path: ~/.bashrc.d
+    state: directory
+    mode: "0755"
+
+- name: Ensure nvim shell snippet is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/bashrc.sh"
+    dest: ~/.bashrc.d/nvim.sh
+    state: link
+
+- name: Install plugins at the lockfile versions on first setup.
+  ansible.builtin.command: nvim --headless "+Lazy! restore" +qa
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/share/nvim/lazy/lazy.nvim"

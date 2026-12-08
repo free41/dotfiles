@@ -27,6 +27,10 @@
       when: configure_git
       tags: ['git']
 
+    - role: nvim
+      when: configure_nvim
+      tags: ['nvim']
+
     - role: tmux
       when: configure_tmux
       tags: ['tmux']

@@ -126,9 +126,6 @@ alias lll='ls -la --group-directories-first'       # Vertical list with hidden f
 alias t='tree -I ".git|__pycache__|*.egg-info|node_modules|.venv|venv|dist|build|*.pyc|.pytest_cache|.mypy_cache|.tox" --gitignore'
 alias tt='tree -a -I ".git|__pycache__|*.egg-info|node_modules|.venv|venv|dist|build|*.pyc|.pytest_cache|.mypy_cache|.tox"'
 
-# Neovim
-alias vim='nvim'
-
 # Ranger - source so cd-on-exit works
 alias r='. ranger'
 
