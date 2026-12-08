@@ -31,6 +31,10 @@
       when: configure_nvim
       tags: ['nvim']
 
+    - role: python
+      when: configure_python
+      tags: ['python']
+
     - role: tmux
       when: configure_tmux
       tags: ['tmux']

@@ -143,9 +143,6 @@ alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo
 # Custom Aliases
 # ----------------------------------------------------------------------------
 
-# Python project creation
-alias py-new='$HOME/dotfiles/python/new-project.sh'
-
 # Claude Code against the local llmster (LM Studio) server over Tailscale
 # /model opus → gemma-4-26b-a4b, /model sonnet|haiku → gpt-oss-20b
 # (Qwen chat templates reject Claude Code's requests: "System message must be at the beginning")

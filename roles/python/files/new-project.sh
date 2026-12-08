@@ -9,7 +9,7 @@ if [ -z "$1" ]; then
 fi
 
 PROJECT_NAME="$1"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 TEMPLATE_DIR="$SCRIPT_DIR/template"
 
 echo "Creating new Python project: $PROJECT_NAME"
