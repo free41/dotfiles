@@ -1,0 +1,19 @@
+---
+- name: Ensure rustup and the stable toolchain are installed.
+  ansible.builtin.shell: >-
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
+    | sh -s -- -y --no-modify-path --default-toolchain stable
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.cargo/bin/rustup"
+
+- name: Ensure ~/.bashrc.d exists.
+  ansible.builtin.file:
+    path: ~/.bashrc.d
+    state: directory
+    mode: "0755"
+
+- name: Ensure rust shell snippet is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/bashrc.sh"
+    dest: ~/.bashrc.d/rust.sh
+    state: link

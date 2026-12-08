@@ -16,4 +16,5 @@ configure_bash: true
 configure_git: true
 configure_nvim: true
 configure_python: true
+configure_rust: true
 configure_tmux: true

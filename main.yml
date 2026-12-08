@@ -35,6 +35,10 @@
       when: configure_python
       tags: ['python']
 
+    - role: rust
+      when: configure_rust
+      tags: ['rust']
+
     - role: tmux
       when: configure_tmux
       tags: ['tmux']
