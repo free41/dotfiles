@@ -22,7 +22,7 @@ configure_bash: true
 
 # claude: Claude Code, its hooks, shared settings, the CLAUDE.md block.
 configure_claude: true
-claude_md_path: ~/CLAUDE.md
+claude_md_path: ~/.claude/CLAUDE.md
 
 # git: ~/.gitconfig, the global pre-commit hook, gitleaks.
 configure_git: true

@@ -1,4 +1,4 @@
 ---
 # File that gets the dotfiles block of global instructions; anything outside
 # the block (machine-local notes) is left alone.
-claude_md_path: ~/CLAUDE.md
+claude_md_path: ~/.claude/CLAUDE.md
