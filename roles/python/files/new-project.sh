@@ -26,15 +26,15 @@ cp "$TEMPLATE_DIR/README.md" .
 
 # Create src structure
 mkdir -p "src/$PROJECT_NAME"
-cp "$TEMPLATE_DIR/src/PROJECT_NAME/__init__.py" "src/$PROJECT_NAME/"
+cp "$TEMPLATE_DIR/src_init.py" "src/$PROJECT_NAME/__init__.py"
 
 # Copy main.py and base.mplstyle (always include style for potential future use)
-cp "$TEMPLATE_DIR/src/PROJECT_NAME/base.mplstyle" "src/$PROJECT_NAME/"
-cp "$TEMPLATE_DIR/src/PROJECT_NAME/main.py" "src/$PROJECT_NAME/"
+cp "$TEMPLATE_DIR/base.mplstyle" "src/$PROJECT_NAME/"
+cp "$TEMPLATE_DIR/main.py" "src/$PROJECT_NAME/"
 
 # Create tests structure (empty, user can add tests as needed)
 mkdir -p tests
-cp "$TEMPLATE_DIR/tests/__init__.py" tests/
+cp "$TEMPLATE_DIR/tests_init.py" tests/__init__.py
 
 # Replace PROJECT_NAME placeholder in all files
 find . -type f -not -path "./.git/*" -exec sed -i "s/PROJECT_NAME/$PROJECT_NAME/g" {} +
