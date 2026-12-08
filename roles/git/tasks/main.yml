@@ -1,0 +1,95 @@
+---
+- name: Ensure git is installed.
+  ansible.builtin.apt:
+    name: git
+    state: present
+  become: true
+
+- name: Ensure ~/.gitconfig is rendered.
+  ansible.builtin.template:
+    src: gitconfig.j2
+    dest: ~/.gitconfig
+    mode: "0644"
+
+- name: Ensure the stow-era ~/.gitconfig.template link is gone.
+  ansible.builtin.file:
+    path: ~/.gitconfig.template
+    state: absent
+
+- name: Ensure ~/.config exists.
+  ansible.builtin.file:
+    path: ~/.config
+    state: directory
+
+- name: Check whether ~/.config/git is an old whole-folder link.
+  ansible.builtin.stat:
+    path: ~/.config/git
+  register: git_config_dir
+
+- name: Remove the old whole-folder link.
+  ansible.builtin.file:
+    path: ~/.config/git
+    state: absent
+  when: git_config_dir.stat.islnk | default(false)
+
+- name: Ensure ~/.config/git/hooks exists.
+  ansible.builtin.file:
+    path: ~/.config/git/hooks
+    state: directory
+    mode: "0755"
+
+- name: Ensure the global pre-commit hook and gitleaks rules are linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item.src }}"
+    dest: "~/.config/git/{{ item.dest }}"
+    state: link
+  loop:
+    - { src: pre-commit, dest: hooks/pre-commit }
+    - { src: gitleaks.toml, dest: gitleaks.toml }
+
+- name: Ensure ~/.bashrc.d exists.
+  ansible.builtin.file:
+    path: ~/.bashrc.d
+    state: directory
+    mode: "0755"
+
+- name: Ensure git shell snippet is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/bashrc.sh"
+    dest: ~/.bashrc.d/git.sh
+    state: link
+
+- name: Get installed gitleaks version.
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.local/bin/gitleaks version"
+  register: git_gitleaks_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install gitleaks.
+  when: git_gitleaks_installed.stdout | default('') != git_gitleaks_version
+  vars:
+    git_gitleaks_arch: >-
+      {{ {'x86_64': 'x64', 'aarch64': 'arm64', 'armv7l': 'armv7'}[ansible_facts['architecture']] }}
+    git_gitleaks_tarball: "gitleaks_{{ git_gitleaks_version }}_linux_{{ git_gitleaks_arch }}.tar.gz"
+    git_gitleaks_url: "https://github.com/gitleaks/gitleaks/releases/download/v{{ git_gitleaks_version }}"
+  block:
+    - name: Ensure ~/.local/bin exists.
+      ansible.builtin.file:
+        path: ~/.local/bin
+        state: directory
+
+    - name: Download gitleaks (checksum verified).
+      ansible.builtin.get_url:
+        url: "{{ git_gitleaks_url }}/{{ git_gitleaks_tarball }}"
+        dest: "/tmp/{{ git_gitleaks_tarball }}"
+        checksum: "sha256:{{ git_gitleaks_url }}/gitleaks_{{ git_gitleaks_version }}_checksums.txt"
+        mode: "0644"
+
+    - name: Extract gitleaks to ~/.local/bin.
+      ansible.builtin.unarchive:
+        src: "/tmp/{{ git_gitleaks_tarball }}"
+        dest: ~/.local/bin
+        remote_src: true
+        include: [gitleaks]
+        mode: "0755"

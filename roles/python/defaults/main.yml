@@ -1,0 +1,4 @@
+---
+python_uv_tools:
+  - ruff
+  - ty

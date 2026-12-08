@@ -1,0 +1,13 @@
+---
+- name: Ensure uv is installed.
+  ansible.builtin.shell: curl -LsSf https://astral.sh/uv/install.sh | sh
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/uv"
+  environment:
+    UV_NO_MODIFY_PATH: "1"
+
+- name: Ensure uv tools are installed.
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.local/bin/uv tool install {{ item }}"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/{{ item }}"
+  loop: "{{ python_uv_tools }}"

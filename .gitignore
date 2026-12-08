@@ -1,17 +1,5 @@
 # Machine-specific configuration
 config.mk
+config.yml
 
-# Generated files
-git/.gitconfig
-
-# Private aliases
-bash/.bash_aliases
-
-# Tmux plugins (except tpm submodule)
-tmux/.tmux/plugins/*
-!tmux/.tmux/plugins/tpm
-
-# Vim plugins and generated files
-vim/.vim/plugged/
-vim/.vim/autoload/
 .cptr

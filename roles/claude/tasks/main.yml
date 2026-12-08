@@ -1,0 +1,80 @@
+---
+- name: Ensure Claude Code is installed.
+  ansible.builtin.shell: curl -fsSL https://claude.ai/install.sh | bash
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/claude"
+
+- name: Check for stow-era links.
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - ~/.claude/hooks
+    - ~/.claude/settings.json
+    - "{{ claude_md_path }}"
+  register: claude_old_links
+
+- name: Remove stow-era links (real files replace them below).
+  ansible.builtin.file:
+    path: "{{ item.item }}"
+    state: absent
+  loop: "{{ claude_old_links.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.islnk | default(false)
+
+- name: Ensure ~/.claude/hooks exists.
+  ansible.builtin.file:
+    path: ~/.claude/hooks
+    state: directory
+
+- name: Ensure the worktree hooks are linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item }}"
+    dest: "~/.claude/hooks/{{ item }}"
+    state: link
+  loop:
+    - worktree-create.sh
+    - worktree-remove.sh
+
+# settings.json: Claude Code writes this file too, so merge our keys into it
+# instead of linking it. Lists are unioned, so local additions survive.
+- name: Check ~/.claude/settings.json.
+  ansible.builtin.stat:
+    path: ~/.claude/settings.json
+  register: claude_settings_stat
+
+- name: Read the current settings.
+  ansible.builtin.slurp:
+    src: ~/.claude/settings.json
+  register: claude_settings_current
+  when: claude_settings_stat.stat.exists
+
+- name: Ensure the shared settings are merged in.
+  ansible.builtin.copy:
+    content: >-
+      {{ (claude_settings_current.content | default('e30=') | b64decode | from_json)
+         | combine(lookup('ansible.builtin.file', 'settings.json') | from_json,
+                   recursive=true, list_merge='append_rp')
+         | to_nice_json(indent=2) }}
+    dest: ~/.claude/settings.json
+    mode: "0644"
+
+- name: Ensure the global instructions block is in {{ claude_md_path }}.
+  ansible.builtin.blockinfile:
+    path: "{{ claude_md_path }}"
+    block: "{{ lookup('ansible.builtin.file', 'global-instructions.md') }}"
+    marker: "<!-- {mark} dotfiles -->"
+    create: true
+    mode: "0644"
+
+- name: Ensure ~/.bashrc.d exists.
+  ansible.builtin.file:
+    path: ~/.bashrc.d
+    state: directory
+    mode: "0755"
+
+- name: Ensure claude shell snippet is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/bashrc.sh"
+    dest: ~/.bashrc.d/claude.sh
+    state: link

@@ -1,0 +1,63 @@
+---
+- name: Configure host.
+  hosts: all
+
+  vars_files:
+    - default.config.yml
+
+  pre_tasks:
+    - name: Include playbook configuration.
+      ansible.builtin.include_vars: "{{ item }}"
+      with_fileglob:
+        - "{{ playbook_dir }}/config.yml"
+      tags: ['always']
+
+    - name: Update apt cache if needed.
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+
+  roles:
+    - role: bash
+      when: configure_bash
+      tags: ['bash']
+
+    - role: claude
+      when: configure_claude
+      tags: ['claude']
+
+    - role: git
+      when: configure_git
+      tags: ['git']
+
+    - role: nvim
+      when: configure_nvim
+      tags: ['nvim']
+
+    - role: python
+      when: configure_python
+      tags: ['python']
+
+    - role: rust
+      when: configure_rust
+      tags: ['rust']
+
+    - role: tmux
+      when: configure_tmux
+      tags: ['tmux']
+
+    - role: vim
+      when: configure_vim
+      tags: ['vim']
+
+  tasks:
+    - ansible.builtin.import_tasks: tasks/packages.yml
+      tags: ['packages']
+
+    - name: Say hello.
+      ansible.builtin.debug:
+        msg: >-
+          Hello from {{ ansible_facts['hostname'] }} running
+          {{ ansible_facts['distribution'] }}
+          {{ ansible_facts['distribution_version'] }}.

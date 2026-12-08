@@ -1,0 +1,197 @@
+# ============================================================================
+# BASH CONFIGURATION
+# ============================================================================
+# ~/.bashrc: executed by bash(1) for non-login shells.
+
+# ----------------------------------------------------------------------------
+# Interactive Shell Check
+# ----------------------------------------------------------------------------
+
+# If not running interactively, don't do anything
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+# ----------------------------------------------------------------------------
+# Shell Options
+# ----------------------------------------------------------------------------
+
+# Don't put duplicate lines or lines starting with space in the history
+HISTCONTROL=ignoreboth
+
+# Append to the history file, don't overwrite it
+shopt -s histappend
+
+# History length settings
+HISTSIZE=1000
+HISTFILESIZE=2000
+
+# Check the window size after each command and update LINES and COLUMNS
+shopt -s checkwinsize
+
+# Enable '**' pattern in pathname expansion (match all files and directories)
+#shopt -s globstar
+
+# ----------------------------------------------------------------------------
+# Less Configuration
+# ----------------------------------------------------------------------------
+
+# Make less more friendly for non-text input files
+[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+
+# ----------------------------------------------------------------------------
+# Chroot Identification
+# ----------------------------------------------------------------------------
+
+# Set variable identifying the chroot you work in (used in the prompt)
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
+
+# ----------------------------------------------------------------------------
+# Prompt Configuration
+# ----------------------------------------------------------------------------
+
+# Nerd Font prompt characters
+_NRD_L_CAP=$'\ue0b6'   # left rounded opening cap
+_NRD_L_CAP=''   # left rounded opening cap
+_NRD_R_CAP=$'\ue0b4'   # right rounded closing cap
+_NRD_R_CAP=$'\ue0b0'     # right chevron — interlocking segment divider
+_NRD_SEP=$'\ue0b0'     # right chevron — interlocking segment divider
+_NRD_BRANCH=$'\ue0a0'  # git branch icon
+_E=$'\e'               # ESC — not expanded in double quotes, must use variable
+
+_set_prompt() {
+    local last_exit=$?
+    local branch short_path="${PWD/#$HOME/~}"
+    branch=$(git branch 2>/dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/')
+
+    local c_host="167;192;128"   # everforest green (#a7c080)
+    local c_path="127;187;179"   # everforest blue (#7fbbb3)
+    local c_branch="219;188;127" # everforest yellow (#dbbc7f, clean)
+    local c_dark="46;56;60"      # everforest bg1 (#2e383c)
+
+    if [ -n "$branch" ] && [[ $(git status --porcelain 2>/dev/null) ]]; then
+        c_branch="230;126;128"   # everforest red (#e67e80, dirty)
+    fi
+
+    # Build PS1 as the full segment bar on one line
+    # \001/\002 mark non-printing sequences so bash measures line width correctly
+    local o=$'\001' c=$'\002'
+    PS1=""
+    PS1+="${o}${_E}[38;2;${c_host}m${c}${_NRD_L_CAP}"
+    PS1+="${o}${_E}[48;2;${c_host}m${_E}[38;2;${c_dark}m${c} \u@${HOSTNAME%%.*} "
+    PS1+="${o}${_E}[48;2;${c_path}m${_E}[38;2;${c_host}m${c}${_NRD_SEP}"
+    PS1+="${o}${_E}[48;2;${c_path}m${_E}[38;2;${c_dark}m${c} ${short_path} "
+
+    if [ -n "$branch" ]; then
+        PS1+="${o}${_E}[48;2;${c_branch}m${_E}[38;2;${c_path}m${c}${_NRD_SEP}"
+        PS1+="${o}${_E}[48;2;${c_branch}m${_E}[38;2;${c_dark}m${c} ${_NRD_BRANCH} ${branch} "
+        PS1+="${o}${_E}[0m${_E}[38;2;${c_branch}m${c}${_NRD_R_CAP}"
+    else
+        PS1+="${o}${_E}[0m${_E}[38;2;${c_path}m${c}${_NRD_R_CAP}"
+    fi
+
+    PS1+="${o}${_E}[0m${c} "
+
+    case "$TERM" in
+    xterm*|rxvt*)
+        PS1="\[\e]0;\u@\h: \w\a\]$PS1"
+        ;;
+    esac
+}
+
+PROMPT_COMMAND=_set_prompt
+
+# Enable color support of ls and add handy aliases
+if [ -x /usr/bin/dircolors ]; then
+    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    alias ls='ls --color=auto -F --group-directories-first'
+    alias grep='grep --color=auto'
+    alias fgrep='fgrep --color=auto'
+    alias egrep='egrep --color=auto'
+fi
+
+# ----------------------------------------------------------------------------
+# Standard Aliases
+# ----------------------------------------------------------------------------
+
+# ls aliases
+alias l='ls -1 --group-directories-first'         # Vertical list, no hidden files
+alias ll='ls -1a --group-directories-first'       # Vertical list with hidden files
+alias lll='ls -la --group-directories-first'       # Vertical list with hidden files
+
+# tree alias with common exclusions
+alias t='tree -I ".git|__pycache__|*.egg-info|node_modules|.venv|venv|dist|build|*.pyc|.pytest_cache|.mypy_cache|.tox" --gitignore'
+alias tt='tree -a -I ".git|__pycache__|*.egg-info|node_modules|.venv|venv|dist|build|*.pyc|.pytest_cache|.mypy_cache|.tox"'
+
+# Ranger - source so cd-on-exit works
+alias r='. ranger'
+
+# WSL/Windows integration aliases (only in WSL)
+if grep -qi microsoft /proc/version 2>/dev/null; then
+    alias open='explorer.exe .'
+    alias e='explorer.exe .'
+fi
+
+# Alert alias for long running commands
+# Usage: sleep 10; alert
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+
+# ----------------------------------------------------------------------------
+# Custom Aliases
+# ----------------------------------------------------------------------------
+
+# Load custom aliases from ~/.bash_aliases if it exists
+if [ -f ~/.bash_aliases ]; then
+    . ~/.bash_aliases
+fi
+
+# ----------------------------------------------------------------------------
+# Bash Completion
+# ----------------------------------------------------------------------------
+
+# Enable programmable completion features
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
+
+# ----------------------------------------------------------------------------
+# Environment Variables
+# ----------------------------------------------------------------------------
+
+# Add to PATH once, even in nested shells
+path_prepend() { case ":$PATH:" in *":$1:"*) ;; *) PATH="$1:$PATH" ;; esac; }
+path_append()  { case ":$PATH:" in *":$1:"*) ;; *) PATH="$PATH:$1" ;; esac; }
+path_prepend "$HOME/.local/bin"
+path_append  "$HOME/.lmstudio/bin"
+export PATH
+
+# FZF configuration - use git ls-files in git repos, respecting .gitignore
+export FZF_DEFAULT_COMMAND='git ls-files --cached --others --exclude-standard 2>/dev/null || find . -type f'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+
+# ----------------------------------------------------------------------------
+# Node Version Manager (nvm)
+# ----------------------------------------------------------------------------
+
+# nvm configuration
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # Load nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # Load nvm bash_completion
+
+# ----------------------------------------------------------------------------
+# Role Snippets
+# ----------------------------------------------------------------------------
+
+# Other Ansible roles (git, nvim, tmux, python, claude) drop their aliases and
+# functions here, so each role owns its own shell setup.
+for f in ~/.bashrc.d/*.sh; do
+    [ -r "$f" ] && . "$f"
+done
+unset f

@@ -1,0 +1,16 @@
+# Global Claude Code Instructions
+
+- always uv and/or uvx for running python
+- use ruff for formatting and ty for type checking python
+- put project plans in a local repo directory like ./plans or other suitable directory instead of in ~/.claude
+- when requesting to run bash or python commands, always describe the reason for running commands
+- read markdown files with the Read tool, never with shell commands. To find headings or sections in long documents, use grep
+- avoid making scratchpad python scripts. Prefer using the project dir for one off scritps in ./scripts or other suitable directlry. 
+- always add a table of contents to the top of plans. Put the status of each line item in the plan. Update the status as progress is made.
+- in general, explain the direction you are going in before doing. Align on the plan direction before doing. The user is highly annoyed when you start getting your hands dirty before aligning on a direction. It is fine to do exploration, analysis, etc.  
+- Ask to make commits at intervals that make sense. Break up larger commits into multiple commits.
+- avoid making tables wider than 120 chars.
+- format markdown with my formatter at its defaults (80 columns, padded tables): `uvx --from git+https://github.com/free41/mdformat-free41 mdformat-free41 <files>`. Fix wide tables by writing narrower ones, not by compacting them.
+- track bugs and code follow-ups (e.g. security findings) as GitHub issues on the owning repo, not as steps in a plan. A plan may link them in its `issues:` frontmatter.
+- never hardcode home paths (`/home/<user>/...`) in a repo: use `$HOME`, `~`, or `%h` in systemd units. The gitleaks `home-path` rule in the pre-commit hook blocks them.
+- put durable preferences and conventions in a repo's CLAUDE.md (or this file), not in Claude's memory: memory stays on one machine.

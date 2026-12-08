@@ -1,0 +1,95 @@
+---
+# Defaults for every machine. Override any of these in a gitignored config.yml
+# next to this file. Role variables are repeated here from each role's
+# defaults/main.yml so they are all visible in one place; keep the two in sync.
+
+# Base packages (tasks/packages.yml).
+apt_installed_packages:
+  - stow
+  - curl
+  - build-essential
+  - ripgrep
+  - tree
+  - fzf
+  - make
+  - iperf3
+  - net-tools
+  - traceroute
+  - vim
+
+# bash: .bashrc, .bash_logout, .dircolors, and ~/.bashrc.d for role snippets.
+configure_bash: true
+
+# claude: Claude Code, its hooks, shared settings, the CLAUDE.md block.
+configure_claude: true
+claude_md_path: ~/CLAUDE.md
+
+# git: ~/.gitconfig, the global pre-commit hook, gitleaks.
+configure_git: true
+git_user_name: free41
+git_user_email: free41@users.noreply.github.com
+git_gitleaks_version: "8.30.1"
+
+# nvim: neovim, its config, and plugins (needs rust for blink.cmp).
+configure_nvim: true
+# Plugins are cloned into nvim's native package dir and loaded at startup.
+# Bump a version to update a plugin; builds rerun when a plugin changes.
+nvim_pack_dir: "~/.local/share/nvim/site/pack/ansible/start"
+
+nvim_plugins:
+  - repo: sainnhe/everforest
+    version: aeef62ee97872d2557d25904d160ec93a4a355f8
+  - repo: christoomey/vim-tmux-navigator
+    version: e41c431a0c7b7388ae7ba341f01a0d217eb3a432
+  - repo: nvim-neo-tree/neo-tree.nvim
+    version: 84c75e7a7e443586f60508d12fc50f90d9aee14e
+  - repo: nvim-lua/plenary.nvim
+    version: 74b06c6c75e4eeb3108ec01852001636d85a932b
+  - repo: nvim-tree/nvim-web-devicons
+    version: c72328a5494b4502947a022fe69c0c47e53b6aa6
+  - repo: MunifTanjim/nui.nvim
+    version: de740991c12411b663994b2860f1a4fd0937c130
+  - repo: stevearc/aerial.nvim
+    version: 645d108a5242ec7b378cbe643eb6d04d4223f034
+  - repo: nvim-telescope/telescope.nvim
+    version: 5255aa27c422de944791318024167ad5d40aad20
+  - repo: nvim-telescope/telescope-fzf-native.nvim
+    version: 6fea601bd2b694c6f2ae08a6c6fab14930c60e2c
+    build:
+      cmd: make
+      creates: build/libfzf.so
+  - repo: saghen/blink.cmp
+    version: 78336bc89ee5365633bcf754d93df01678b5c08f
+    build:
+      cmd: cargo build --release
+      creates: target/release/libblink_cmp_fuzzy.so
+  - repo: numToStr/Comment.nvim
+    version: e30b7f2008e52442154b66f7c519bfd2f1e32acb
+  - repo: kylechui/nvim-surround
+    version: 9291040de8cd8a4439eb64c441e8d5d2bf884a5a
+  - repo: tpope/vim-fugitive
+    version: 3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0
+  - repo: echasnovski/mini.map
+    version: 234eaf5cbcaee320d87e96465fbb534aa05b301e
+  - repo: nvim-lualine/lualine.nvim
+    version: a905eeebc4e63fdc48b5135d3bf8aea5618fb21c
+  - repo: coder/claudecode.nvim
+    version: 432121f0f5b9bda041030d1e9e83b7ba3a93dd8f
+  - repo: folke/snacks.nvim
+    version: ad9ede6a9cddf16cedbd31b8932d6dcdee9b716e
+
+# python: uv and uv tools.
+configure_python: true
+python_uv_tools:
+  - ruff
+  - ty
+
+# rust: rustup with the stable toolchain.
+configure_rust: true
+
+# tmux: tmux and its config.
+configure_tmux: true
+
+# vim: vim with its own .vimrc. Off by default (nvim is the editor; plain vim
+# is in the base packages).
+configure_vim: false

@@ -1,0 +1,6 @@
+---
+- name: Ensure apt packages are installed.
+  ansible.builtin.apt:
+    name: "{{ apt_installed_packages }}"
+    state: present
+  become: true

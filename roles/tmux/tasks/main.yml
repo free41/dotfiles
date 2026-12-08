@@ -1,0 +1,24 @@
+---
+- name: Ensure tmux is installed.
+  ansible.builtin.apt:
+    name: tmux
+    state: present
+  become: true
+
+- name: Ensure tmux config is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/tmux.conf"
+    dest: ~/.tmux.conf
+    state: link
+
+- name: Ensure ~/.bashrc.d exists.
+  ansible.builtin.file:
+    path: ~/.bashrc.d
+    state: directory
+    mode: "0755"
+
+- name: Ensure tmux shell snippet is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/bashrc.sh"
+    dest: ~/.bashrc.d/tmux.sh
+    state: link
