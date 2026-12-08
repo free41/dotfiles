@@ -11,9 +11,3 @@
   args:
     creates: "{{ ansible_facts['user_dir'] }}/.local/bin/{{ item }}"
   loop: "{{ python_uv_tools }}"
-
-- name: Ensure py-new (new uv project from the template) is linked.
-  ansible.builtin.file:
-    src: "{{ role_path }}/files/new-project.sh"
-    dest: ~/.local/bin/py-new
-    state: link

@@ -78,7 +78,7 @@ nvim_plugins:
   - repo: folke/snacks.nvim
     version: ad9ede6a9cddf16cedbd31b8932d6dcdee9b716e
 
-# python: uv, uv tools, py-new.
+# python: uv and uv tools.
 configure_python: true
 python_uv_tools:
   - ruff
