@@ -1,0 +1,16 @@
+---
+- name: Ensure bash dotfiles are linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item }}"
+    dest: "~/.{{ item }}"
+    state: link
+  loop:
+    - bashrc
+    - bash_logout
+    - dircolors
+
+- name: Ensure ~/.bashrc.d exists for other roles' snippets.
+  ansible.builtin.file:
+    path: ~/.bashrc.d
+    state: directory
+    mode: "0755"

@@ -5,9 +5,6 @@ config.yml
 # Generated files
 git/.gitconfig
 
-# Private aliases
-bash/.bash_aliases
-
 # Vim plugins and generated files
 vim/.vim/plugged/
 vim/.vim/autoload/

@@ -357,6 +357,15 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # Load nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # Load nvm bash_completion
 
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
+# ----------------------------------------------------------------------------
+# Role Snippets
+# ----------------------------------------------------------------------------
 
-. "$HOME/.cargo/env"
+# Other Ansible roles (git, nvim, tmux, python, claude) drop their aliases and
+# functions here, so each role owns its own shell setup.
+for f in ~/.bashrc.d/*.sh; do
+    [ -r "$f" ] && . "$f"
+done
+unset f

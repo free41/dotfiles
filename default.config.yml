@@ -13,3 +13,5 @@ apt_installed_packages:
   - traceroute
 
 configure_tmux: true
+
+configure_bash: true
