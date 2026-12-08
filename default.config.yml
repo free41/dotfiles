@@ -89,3 +89,7 @@ configure_rust: true
 
 # tmux: tmux and its config.
 configure_tmux: true
+
+# vim: vim with its own .vimrc. Off by default (nvim is the editor; plain vim
+# is in the base packages).
+configure_vim: false
