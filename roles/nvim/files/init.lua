@@ -1,24 +1,18 @@
 -- ============================================================================
 -- NEOVIM CONFIGURATION
+-- Plugins are cloned by Ansible (dotfiles roles/nvim) into
+-- ~/.local/share/nvim/site/pack/ansible/start/ — no plugin manager.
 -- ============================================================================
 
--- Bootstrap lazy.nvim
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
-    "git", "clone", "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable",
-    lazypath,
-  })
-end
-vim.opt.rtp:prepend(lazypath)
-
--- Set leader before plugins (lazy.nvim requirement)
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- Load config modules
+-- Read by vim-tmux-navigator when it loads, so set it first
+vim.g.tmux_navigator_no_mappings = 1
+
+-- Load the start packages now so require() and :colorscheme can see them
+vim.cmd("packloadall")
+
 require("options")
 require("plugins")
 require("keymaps")  -- after plugins so plugin keymaps are available

@@ -1,0 +1,4 @@
+---
+# blink.cmp's fuzzy matcher is built with cargo.
+dependencies:
+  - role: rust
