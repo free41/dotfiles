@@ -143,6 +143,20 @@ Layout (repo root, like mac-dev-playbook):
   config, such as claude. Its config files live in the role's `files/` or
   `templates/`. Gate optional ones with `when: configure_<name>`.
 - Galaxy roles and collections are pinned in `requirements.yml`.
+- **Every role variable is also listed in `default.config.yml`** (grouped by
+  role, next to its `configure_<name>` flag), so all knobs are visible in one
+  place. Keep it in sync with each role's `defaults/main.yml`.
+- **Flat roles:** nothing deeper than `roles/<role>/files/<file>`. Link files
+  into `~` one by one and let Ansible create the folders on the home side.
+- **Shell setup belongs to the role:** `.bashrc` sources `~/.bashrc.d/*.sh`;
+  each role links its own aliases and functions there as `<role>.sh`.
+- Role dependencies go in `meta/main.yml` (nvim depends on rust for blink.cmp).
+- nvim plugins are cloned by the nvim role, pinned to commits in its defaults;
+  no plugin manager. Bump a version to update a plugin.
+- The apt cache is updated once in `pre_tasks` (untagged); apt tasks in roles
+  don't set `update_cache`. A `--tags <role>` run as the user therefore needs
+  no sudo when the packages are already installed:
+  `ansible-playbook main.yml --tags nvim -e ansible_become=false`.
 - Roles are self-contained (so one can be split out later): a role installs its
   own packages and owns its config files; it reads only its own variables.
 
