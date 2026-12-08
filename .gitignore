@@ -2,7 +2,4 @@
 config.mk
 config.yml
 
-# Generated files
-git/.gitconfig
-
 .cptr

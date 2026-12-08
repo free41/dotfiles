@@ -23,6 +23,10 @@
       when: configure_bash
       tags: ['bash']
 
+    - role: git
+      when: configure_git
+      tags: ['git']
+
     - role: tmux
       when: configure_tmux
       tags: ['tmux']
