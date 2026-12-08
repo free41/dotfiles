@@ -1,4 +1,23 @@
 ---
+- name: Check for existing bash dotfiles.
+  ansible.builtin.stat:
+    path: "~/.{{ item }}"
+  loop:
+    - bashrc
+    - bash_logout
+    - dircolors
+  register: bash_existing
+
+# A fresh home has real copies from /etc/skel; keep them as .orig.
+- name: Move real files aside so they can be linked.
+  ansible.builtin.command: mv "{{ item.stat.path }}" "{{ item.stat.path }}.orig"
+  args:
+    creates: "{{ item.stat.path }}.orig"
+  loop: "{{ bash_existing.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.exists and not item.stat.islnk
+
 - name: Ensure bash dotfiles are linked.
   ansible.builtin.file:
     src: "{{ role_path }}/files/{{ item }}"
