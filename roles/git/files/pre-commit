@@ -92,7 +92,7 @@ done
 # ── gitleaks: maintained ruleset, if installed ───────────────────────────────
 if command -v gitleaks >/dev/null 2>&1; then
   if ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose \
-       --config "$(dirname "$(readlink -f "$0")")/../gitleaks.toml" >&2; then
+       --config "$(dirname "$(readlink -f "$0")")/gitleaks.toml" >&2; then
     fail=1
   fi
 else

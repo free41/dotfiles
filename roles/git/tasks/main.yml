@@ -21,11 +21,31 @@
     path: ~/.config
     state: directory
 
-- name: Ensure git config dir (global hooks, gitleaks rules) is linked.
+- name: Check whether ~/.config/git is an old whole-folder link.
+  ansible.builtin.stat:
+    path: ~/.config/git
+  register: git_config_dir
+
+- name: Remove the old whole-folder link.
   ansible.builtin.file:
-    src: "{{ role_path }}/files/git"
-    dest: ~/.config/git
+    path: ~/.config/git
+    state: absent
+  when: git_config_dir.stat.islnk | default(false)
+
+- name: Ensure ~/.config/git/hooks exists.
+  ansible.builtin.file:
+    path: ~/.config/git/hooks
+    state: directory
+    mode: "0755"
+
+- name: Ensure the global pre-commit hook and gitleaks rules are linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item.src }}"
+    dest: "~/.config/git/{{ item.dest }}"
     state: link
+  loop:
+    - { src: pre-commit, dest: hooks/pre-commit }
+    - { src: gitleaks.toml, dest: gitleaks.toml }
 
 - name: Ensure ~/.bashrc.d exists.
   ansible.builtin.file:
