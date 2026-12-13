@@ -68,15 +68,37 @@
     dest: ~/.bashrc.d/nvim.sh
     state: link
 
+- name: Read each plugin's checked-out commit.
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ nvim_pack_dir | expanduser }}/{{ item.repo | basename }}"
+      - rev-parse
+      - HEAD
+  loop: "{{ nvim_plugins }}"
+  loop_control:
+    label: "{{ item.repo }}"
+  register: nvim_plugin_heads
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: Ensure plugins are cloned at their pinned versions.
   ansible.builtin.git:
     repo: "https://github.com/{{ item.repo }}.git"
     dest: "{{ nvim_pack_dir }}/{{ item.repo | basename }}"
     version: "{{ item.version }}"
+    depth: 1
+    refspec: "{{ item.version }}"
   loop: "{{ nvim_plugins }}"
   loop_control:
     label: "{{ item.repo }}"
   register: nvim_plugin_clones
+  when: >-
+    (nvim_plugin_heads.results
+    | selectattr('item.repo', 'equalto', item.repo)
+    | map(attribute='stdout') | first) != item.version
 
 - name: Check which plugin builds exist.
   ansible.builtin.stat:
