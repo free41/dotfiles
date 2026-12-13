@@ -148,6 +148,8 @@ Layout (repo root, like mac-dev-playbook):
   place. Keep it in sync with each role's `defaults/main.yml`.
 - **Flat roles:** nothing deeper than `roles/<role>/files/<file>`. Link files
   into `~` one by one and let Ansible create the folders on the home side.
+  Exception: Claude skills mirror their installed folder,
+  `files/skills/<name>/SKILL.md`.
 - **Shell setup belongs to the role:** `.bashrc` sources `~/.bashrc.d/*.sh`;
   each role links its own aliases and functions there as `<role>.sh`.
 - Role dependencies go in `meta/main.yml` (nvim depends on rust for blink.cmp).
