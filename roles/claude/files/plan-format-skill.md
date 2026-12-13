@@ -1,48 +1,14 @@
+---
+name: plan-format
+description: How plans in a repo's plans/ folder are shaped (frontmatter, checkbox contents, changelog, archive). Use before creating, editing, reviewing, finishing or archiving a plan.
+---
+
 # Plan format
 
 How every file in a repo's `plans/` is shaped. `docs/` describes how things are;
 `plans/` describes work to change them.
 
-## Contents
-
-- [Template](#template)
-- [Frontmatter](#frontmatter)
-- [Body](#body)
-- [Lifecycle](#lifecycle)
-
-## Template
-
-```markdown
----
-title: Short plan title
-status: draft
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-branches: []
-issues: []
-supersedes: []
-superseded_by:
-related: []
----
-
-# Short plan title
-
-One paragraph: the goal, and why.
-
-## Contents
-
-- [ ] [1 — First phase](#phase-1--first-phase)
-
-## Phase 1 — first phase
-
-- [ ] A step.
-
-Done when: something that can be checked.
-
-## Changelog
-
-- YYYY-MM-DD: plan drafted.
-```
+Start a new plan from [template.md](template.md), in this skill's folder.
 
 ## Frontmatter
 
