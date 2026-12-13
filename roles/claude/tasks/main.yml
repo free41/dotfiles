@@ -70,6 +70,21 @@
     create: true
     mode: "0644"
 
+- name: Ensure the plan-format skill folder exists.
+  ansible.builtin.file:
+    path: ~/.claude/skills/plan-format
+    state: directory
+    mode: "0755"
+
+- name: Ensure the plan-format skill is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/skills/plan-format/{{ item }}"
+    dest: "~/.claude/skills/plan-format/{{ item }}"
+    state: link
+  loop:
+    - SKILL.md
+    - template.md
+
 - name: Ensure ~/.bashrc.d exists.
   ansible.builtin.file:
     path: ~/.bashrc.d
