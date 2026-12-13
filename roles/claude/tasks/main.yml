@@ -70,6 +70,12 @@
     create: true
     mode: "0644"
 
+- name: Ensure the plan format spec is linked.
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/plan-format.md"
+    dest: ~/.claude/plan-format.md
+    state: link
+
 - name: Ensure ~/.bashrc.d exists.
   ansible.builtin.file:
     path: ~/.bashrc.d
