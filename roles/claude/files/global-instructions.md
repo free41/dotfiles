@@ -12,6 +12,7 @@
 - Ask to make commits at intervals that make sense. Break up larger commits into multiple commits.
 - Before pushing, ask where to push (straight to the default branch, or a new branch for a PR) unless the user already said. Don't pick one yourself.
 - avoid making tables wider than 120 chars.
+- boy scout rule: fix lint issues as you find them, even in lines you didn't change, as their own small commit.
 - format markdown with my formatter at its defaults (80 columns, padded tables): `uvx --from git+https://github.com/free41/mdformat-free41 mdformat-free41 <files>`. Fix wide tables by writing narrower ones, not by compacting them.
 - track bugs and code follow-ups (e.g. security findings) as GitHub issues on the owning repo, not as steps in a plan. A plan may link them in its `issues:` frontmatter.
 - never hardcode home paths (`/home/<user>/...`) in a repo: use `$HOME`, `~`, or `%h` in systemd units. The gitleaks `home-path` rule in the pre-commit hook blocks them.
