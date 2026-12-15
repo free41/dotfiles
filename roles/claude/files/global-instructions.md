@@ -8,6 +8,7 @@
 - avoid making scratchpad python scripts. Prefer using the project dir for one off scritps in ./scripts or other suitable directlry. 
 - use the `plan-format` skill before writing or editing anything in `plans/`, and tick items as progress is made.
 - in general, explain the direction you are going in before doing. Align on the plan direction before doing. The user is highly annoyed when you start getting your hands dirty before aligning on a direction. It is fine to do exploration, analysis, etc.  
+- feedback on a proposal is not permission to start. When the user corrects or refines a proposal, revise it and show it again; wait for an explicit go-ahead before editing, running or committing anything.
 - Ask to make commits at intervals that make sense. Break up larger commits into multiple commits.
 - Before pushing, ask where to push (straight to the default branch, or a new branch for a PR) unless the user already said. Don't pick one yourself.
 - avoid making tables wider than 120 chars.
